@@ -1,0 +1,24 @@
+---
+import ProjectCover from './ProjectCover.astro';
+import { categoryBySlug } from '../data/categories';
+
+interface Props {
+  project: any;
+  showCategory?: boolean;
+}
+const { project, showCategory = true } = Astro.props;
+const d = project.data;
+const cat = categoryBySlug(d.category);
+const lead = d.stats[0];
+---
+<article class="card">
+  <a href={`/work/${project.id}/`} class="card-link">
+    <ProjectCover title={d.title} category={d.category} glyph={d.glyph} cover={d.cover} />
+    <div class="card-body">
+      {showCategory && <p class="card-cat">{cat.short}</p>}
+      <h3 class="card-title">{d.title}</h3>
+      <p class="card-summary">{d.summary}</p>
+      {lead && <p class="card-stat"><strong>{lead.value}</strong> {lead.label}</p>}
+    </div>
+  </a>
+</article>

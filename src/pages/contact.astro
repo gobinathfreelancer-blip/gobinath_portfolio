@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config';
+import { categories } from '../data/categories';
+const hasEmail = !site.email.includes('example.com');
+---
+<Base title="Contact" description={`Start a project with ${site.name}.`}>
+  <section class="page-head wrap contact">
+    <div>
+      <h1>Start a project</h1>
+      <p>Tell me what you have and what you need. Files can follow by email once I reply.</p>
+      <ul class="contact-links">
+        {hasEmail && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+        {site.links.fiverr !== '#' && <li><a href={site.links.fiverr}>Hire me on Fiverr</a></li>}
+        {site.links.upwork !== '#' && <li><a href={site.links.upwork}>Hire me on Upwork</a></li>}
+        {site.links.linkedin !== '#' && <li><a href={site.links.linkedin}>Connect on LinkedIn</a></li>}
+      </ul>
+    </div>
+    <form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company" class="form">
+      <input type="hidden" name="form-name" value="contact" />
+      <p class="hp"><label>Leave this empty <input name="company" /></label></p>
+      <label>Your name<input name="name" required autocomplete="name" /></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+      <label>Service
+        <select name="service" id="service">
+          {categories.map((c) => <option value={c.slug}>{c.name}</option>)}
+          <option value="other">Something else</option>
+        </select>
+      </label>
+      <label>Languages and page count <span class="opt">(optional)</span><input name="scope" placeholder="e.g. English to German, 48 pages" /></label>
+      <label>Project details<textarea name="message" rows="6" required></textarea></label>
+      <button class="btn" type="submit">Send message</button>
+    </form>
+  </section>
+  <script>
+    const s = new URLSearchParams(location.search).get('service');
+    const sel = document.getElementById('service') as HTMLSelectElement | null;
+    if (s && sel && [...sel.options].some((o) => o.value === s)) sel.value = s;
+  </script>
+</Base>

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { categories } from '../../data/categories';
+import { getProjects } from '../../lib';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { category: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const projects = await getProjects();
+const items = projects.filter((p) => p.data.category === cat.slug);
+const others = categories.filter((c) => projects.some((p) => p.data.category === c.slug));
+---
+<Base title={cat.name} description={cat.blurb}>
+  <section class={`service-hero wrap cat-${cat.slug}`}>
+    <span class="service-hero-glyph" aria-hidden="true">{cat.glyph}</span>
+    <div>
+      <h1>{cat.name}</h1>
+      <p>{cat.blurb}</p>
+      <a class="btn" href={`/contact/?service=${cat.slug}`}>Ask about this service</a>
+    </div>
+  </section>
+  <section class="wrap">
+    <nav class="filter" aria-label="Filter by service">
+      <a href="/work/">All</a>
+      {others.map((c) => <a href={`/services/${c.slug}/`} aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.short}</a>)}
+    </nav>
+    {items.length > 0 ? (
+      <div class="grid">{items.map((p) => <ProjectCard project={p} showCategory={false} />)}</div>
+    ) : (
+      <p class="empty">Case studies for this service are being written up. <a href="/contact/">Ask me for samples</a>.</p>
+    )}
+  </section>
+</Base>

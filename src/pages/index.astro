@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { site } from '../config';
+import { categories } from '../data/categories';
+import { getProjects } from '../lib';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured).slice(0, 6);
+const countFor = (slug: string) => projects.filter((p) => p.data.category === slug).length;
+
+// The scripts shown in the hero specimen. Add or remove freely.
+const specimen = [
+  { glyph: 'அ', script: 'Tamil', cls: 'g-tamil' },
+  { glyph: '字', script: 'Chinese', cls: 'g-cjk' },
+  { glyph: 'ക', script: 'Malayalam', cls: 'g-mal' },
+  { glyph: 'ở', script: 'Vietnamese', cls: 'g-latin' },
+  { glyph: 'あ', script: 'Japanese', cls: 'g-cjk' },
+  { glyph: 'ش', script: 'Persian', cls: 'g-arabic' },
+  { glyph: 'Ä', script: 'German', cls: 'g-latin' },
+];
+
+const steps = [
+  { title: 'Send your files', text: 'INDD, IDML, AI, PSD, Word, or just a PDF or scan. Tell me the languages and the deadline.' },
+  { title: 'Get a clear quote', text: 'I check the files first and quote a fixed price, flagging anything missing, like fonts or links.' },
+  { title: 'Layout and checks', text: 'I set every page, then proof it against the source for overflow, line breaks and font errors.' },
+  { title: 'Final files', text: 'Print-ready PDF with bleed, interactive PDF, and packaged, editable source files.' },
+];
+---
+<Base>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="hero-hello">Hi, I’m {site.name}. Multilingual DTP and print production.</p>
+      <h1>Your document, set right in every language.</h1>
+      <p class="hero-lede">{site.tagline}</p>
+      <div class="hero-actions">
+        <a class="btn" href="/work/">See my work</a>
+        <a class="btn btn-ghost" href="/contact/">Start a project</a>
+      </div>
+    </div>
+    <figure class="specimen" data-specimen>
+      <div class="specimen-sheet">
+        <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+        <span class="reg reg-t" aria-hidden="true"></span>
+        <div class="specimen-stage" aria-hidden="true">
+          {specimen.map((s, i) => (
+            <span class={`specimen-glyph ${s.cls}`} data-active={i === 0 ? 'true' : undefined}>{s.glyph}</span>
+          ))}
+        </div>
+      </div>
+      <figcaption>
+        <span class="specimen-label">
+          {specimen.map((s, i) => (
+            <span data-active={i === 0 ? 'true' : undefined}>{s.script}</span>
+          ))}
+        </span>
+        <span class="specimen-note">{specimen.length} of the scripts I typeset</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="stats wrap" aria-label="At a glance">
+    <dl>
+      {site.stats.map((s) => (
+        <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section id="services" class="services wrap">
+    <div class="section-head">
+      <h2>Services</h2>
+      <p>Choose a service to see the projects behind it.</p>
+    </div>
+    <ul class="service-list">
+      {categories.map((c) => (
+        <li>
+          <a href={`/services/${c.slug}/`} class={`service cat-${c.slug}`}>
+            <span class="service-glyph" aria-hidden="true">{c.glyph}</span>
+            <span class="service-text">
+              <span class="service-name">{c.name}</span>
+              <span class="service-blurb">{c.blurb}</span>
+            </span>
+            <span class="service-count">
+              {countFor(c.slug) > 0 ? `${countFor(c.slug)} project${countFor(c.slug) > 1 ? 's' : ''}` : 'Ask for samples'}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="selected wrap">
+    <div class="section-head">
+      <h2>Selected work</h2>
+      <a class="text-link" href="/work/">All projects</a>
+    </div>
+    <div class="grid-featured">
+      {featured.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <section class="process">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How a project runs</h2>
+      </div>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="cta wrap">
+    <h2>Have a file that needs to work in another language?</h2>
+    <p>Send it over with your languages and deadline. I usually reply the same day.</p>
+    <a class="btn" href="/contact/">Start a project</a>
+  </section>
+
+  <script>
+    const root = document.querySelector('[data-specimen]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (root && !reduce) {
+      const glyphs = root.querySelectorAll('.specimen-glyph');
+      const labels = root.querySelectorAll('.specimen-label span');
+      let i = 0;
+      const show = (n: number) => {
+        glyphs.forEach((g, k) => g.toggleAttribute('data-active', k === n));
+        labels.forEach((l, k) => l.toggleAttribute('data-active', k === n));
+      };
+      let timer = setInterval(() => show((i = (i + 1) % glyphs.length)), 2400);
+      root.addEventListener('click', () => {
+        clearInterval(timer);
+        show((i = (i + 1) % glyphs.length));
+        timer = setInterval(() => show((i = (i + 1) % glyphs.length)), 2400);
+      });
+    }
+  </script>
+</Base>

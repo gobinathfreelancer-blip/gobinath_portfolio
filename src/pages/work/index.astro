@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { categories } from '../../data/categories';
+import { getProjects } from '../../lib';
+
+const projects = await getProjects();
+const groups = categories
+  .map((c) => ({ ...c, items: projects.filter((p) => p.data.category === c.slug) }))
+  .filter((g) => g.items.length > 0);
+---
+<Base title="Work" description="Selected multilingual DTP, document rebuild, publication design, prepress and Tamil language projects.">
+  <section class="page-head wrap">
+    <h1>Work</h1>
+    <p>{projects.length} projects across {groups.length} services. Client names are left out. Ask me for samples under NDA.</p>
+    <nav class="filter" aria-label="Filter by service">
+      <a href="/work/" aria-current="page">All</a>
+      {groups.map((g) => <a href={`/services/${g.slug}/`}>{g.short}</a>)}
+    </nav>
+  </section>
+  {groups.map((g) => (
+    <section class="work-group wrap" id={g.slug}>
+      <div class="group-head">
+        <h2><a href={`/services/${g.slug}/`}>{g.name}</a></h2>
+        <p>{g.blurb}</p>
+      </div>
+      <div class="grid">
+        {g.items.map((p) => <ProjectCard project={p} showCategory={false} />)}
+      </div>
+    </section>
+  ))}
+</Base>

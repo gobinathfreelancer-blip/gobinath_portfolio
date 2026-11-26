@@ -1,0 +1,22 @@
+---
+// Shows the project's cover image if it has one,
+// otherwise a typographic "proof" made from its glyph.
+interface Props {
+  title: string;
+  category: string;
+  glyph?: string;
+  cover?: string;
+  size?: 'card' | 'large';
+}
+const { title, category, glyph = '¶', cover, size = 'card' } = Astro.props;
+---
+{cover ? (
+  <div class={`cover cover-${size}`}>
+    <img src={cover} alt={`${title}, sample page`} loading="lazy" />
+  </div>
+) : (
+  <div class={`cover cover-${size} cover-type cat-${category}`} aria-hidden="true">
+    <span class="cover-glyph">{glyph}</span>
+    <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+  </div>
+)}

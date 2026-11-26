@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config';
+
+// Your story, earliest first. Edit freely.
+const timeline = [
+  { when: 'College', title: 'A 16-page Tamil newspaper', text: 'Instead of separate class submissions, I proposed one newspaper for the whole class and designed it in InDesign, my first full publication. It led to designing the department newsletter.' },
+  { when: '2023', title: 'First professional translation', text: 'Back-translation of around 15,000 words of Tamil film dialogue, across 3,000 spreadsheet rows.' },
+  { when: 'Fiverr start', title: 'Data and document conversion', text: 'My first Fiverr orders: 9,000 handwritten records into Excel and 200 handwritten pages into Word.' },
+  { when: 'First DTP job', title: 'Menus in four Indic languages', text: 'Restaurant menus localized into Tamil, Malayalam, Kannada and Telugu in Illustrator, learning curved text along the way.' },
+  { when: 'Since', title: 'Multilingual DTP and prepress', text: 'More than 100 projects: catalogues up to 400 pages, PDF rebuilds, CJK and Indic typesetting, print-ready artwork.' },
+  { when: '2026', title: 'Agency language work', text: 'Tamil translation, subtitle post-editing, transcription review and DTP QA for global localization agencies.' },
+];
+
+const languages = [
+  { name: 'Tamil', level: 'Native: translation, writing, typesetting' },
+  { name: 'English', level: 'Professional: translation and review' },
+  { name: 'Malayalam, Kannada, Telugu', level: 'Typesetting' },
+  { name: 'Chinese, Japanese, Vietnamese', level: 'Typesetting' },
+  { name: 'Major European languages', level: 'Typesetting' },
+];
+
+const tools = ['Adobe InDesign', 'Adobe Illustrator', 'Adobe Photoshop', 'Adobe Acrobat Pro', 'Adobe Firefly', 'Final Draft', 'Microsoft Office', 'LibreOffice', 'Canva', 'Amazon KDP', 'XLIFF and TMS tools'];
+---
+<Base title="About" description={`About ${site.name}: ${site.role}.`}>
+  <section class="page-head wrap about-head">
+    <h1>Hi, I'm {site.name}.</h1>
+    <div class="about-intro">
+      <p>I'm a desktop publishing and print production specialist from India. Most of my work is taking a document that already exists, often only as a PDF or a scan, and making it work in another language without losing its design.</p>
+      <p>I'm a native Tamil speaker, so I can catch Indic font problems that other DTP teams miss. I also write: I've scripted six Tamil short films and format screenplays in Final Draft.</p>
+      <p>I'm a Level 2 seller on Fiverr with a 4.9-star rating across 100+ projects, and I also work through Upwork and with localization agencies.</p>
+    </div>
+  </section>
+
+  <section class="wrap about-cols">
+    <div>
+      <h2>How I got here</h2>
+      <ol class="timeline">
+        {timeline.map((t) => (
+          <li><span class="when">{t.when}</span><h3>{t.title}</h3><p>{t.text}</p></li>
+        ))}
+      </ol>
+    </div>
+    <div>
+      <h2>Languages</h2>
+      <dl class="lang-list">
+        {languages.map((l) => <div><dt>{l.name}</dt><dd>{l.level}</dd></div>)}
+      </dl>
+      <h2>Tools</h2>
+      <ul class="tags tags-large">{tools.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+</Base>

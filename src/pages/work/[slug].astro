@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import { render } from 'astro:content';
+import { categoryBySlug } from '../../data/categories';
+import { getProjects } from '../../lib';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+const { project } = Astro.props;
+const d = project.data;
+const cat = categoryBySlug(d.category);
+const { Content } = await render(project);
+
+const siblings = (await getProjects()).filter((p) => p.data.category === d.category);
+const idx = siblings.findIndex((p) => p.id === project.id);
+const next = siblings.length > 1 ? siblings[(idx + 1) % siblings.length] : undefined;
+---
+<Base title={d.title} description={d.summary}>
+  <article class="project wrap">
+    <header class="project-head">
+      <p class="crumbs"><a href="/work/">Work</a> / <a href={`/services/${cat.slug}/`}>{cat.short}</a></p>
+      <h1>{d.title}</h1>
+      <p class="project-summary">{d.summary}</p>
+    </header>
+
+    <ProjectCover title={d.title} category={d.category} glyph={d.glyph} cover={d.cover} size="large" />
+
+    <div class="project-layout">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside class="facts" aria-label="Project facts">
+        {d.stats.length > 0 && (
+          <dl class="facts-stats">
+            {d.stats.map((s) => <div><dd>{s.value}</dd><dt>{s.label}</dt></div>)}
+          </dl>
+        )}
+        {d.languages.length > 0 && (
+          <div class="facts-block"><h2>Languages</h2><ul class="tags">{d.languages.map((l) => <li>{l}</li>)}</ul></div>
+        )}
+        {d.tools.length > 0 && (
+          <div class="facts-block"><h2>Tools</h2><ul class="tags">{d.tools.map((t) => <li>{t}</li>)}</ul></div>
+        )}
+        <a class="btn" href={`/contact/?service=${cat.slug}`}>Start a similar project</a>
+      </aside>
+    </div>
+
+    {d.gallery.length > 0 && (
+      <section class="gallery" aria-label="Samples">
+        {d.gallery.map((g) => (
+          <figure><img src={g.src} alt={g.caption ?? d.title} loading="lazy" />{g.caption && <figcaption>{g.caption}</figcaption>}</figure>
+        ))}
+      </section>
+    )}
+
+    {next && (
+      <nav class="next" aria-label="Next project">
+        <span>Next in {cat.short}</span>
+        <a href={`/work/${next.id}/`}>{next.data.title}</a>
+      </nav>
+    )}
+  </article>
+</Base>
